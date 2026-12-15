@@ -292,6 +292,7 @@ function kindOf(t){
 }
 function norm(raw,k){
   var s=String(raw||'').toLowerCase().replace(/[$,\s]/g,'').replace(/,/g,'');
+  if(/^-/.test(s))return '';
   if(!s)return '';
   var mult=1,m=/^(\d*\.?\d+)([km])$/.exec(s);
   if(m){
@@ -303,7 +304,7 @@ function norm(raw,k){
   var n=parseFloat(s)*mult;
   if(!isFinite(n)||n<0)return '';
   if(k==='int')n=Math.round(n);
-  var out=String(Math.round(n*1e6)/1e6);
+  var out=(Math.abs(n)>=1e9||n===Math.round(n))?String(Math.round(n)):String(Math.round(n*1e6)/1e6);
   return out;
 }
 function answered(q){return !!A[q.id];}
@@ -389,7 +390,7 @@ var stage=document.getElementById('stage');
 stage.addEventListener('input',function(e){
   var t=e.target,s=t.closest('.screen');if(!s)return;var id=s.getAttribute('data-id');
   if(t.hasAttribute('data-num')){
-    var val=t.value.replace(/[^0-9.,$kKmM\s]/g,'');if(val!==t.value)t.value=val;
+    var raw0=t.value;if(/[a-jl-ln-z]/i.test(raw0.replace(/mil(lion)?/ig,'')))raw0='';var val=/^\s*-/.test(raw0)?'':raw0.replace(/[^0-9.,$kKmM\s]/g,'');if(/[a-z]/i.test(val.replace(/[kmKM]/g,''))||/[km]\s*\d/i.test(val))val='';if(val!==t.value)t.value=val;
     var nv=norm(val,t.getAttribute('data-k'));A[id]=nv;s.classList.toggle('bad',val.trim()!==''&&nv==='');refreshActs();
   }else if(t.hasAttribute('data-wi')){
     var w=t.value.replace(/[<>]/g,'').slice(0,40);if(w!==t.value)t.value=w;
